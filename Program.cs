@@ -2,11 +2,11 @@
 using Amazon;
 using Amazon.SecurityToken;
 using Amazon.SecurityToken.Model;
-
 using Amazon.S3;
 using Amazon.S3.Model;
 using Amazon.Runtime;
 using Microsoft.Extensions.Configuration;
+using S3ClaudeDemo;
 
 try
 {
@@ -48,15 +48,24 @@ if (string.IsNullOrWhiteSpace(claudeKey))
     Console.WriteLine("Add Claude:ApiKey with Manage User Secrets (secrets.json), or set the Claude__ApiKey environment variable.");
     return;
 }
-Console.WriteLine("Claude key found (" + claudeKey.Length + " characters).");
+var claude = new ClaudeClient(claudeKey);
+
+Console.WriteLine();
+Console.WriteLine("Asking Claude a test question...");
+ClaudeResponse answer = await claude.AskOnceAsync("In one sentence: what is Amazon S3?");
+foreach (var item in answer.Content)
+{
+    if (item.Type == "text")
+        Console.WriteLine(item.Text);
+}
+Console.WriteLine("Stop reason: " + answer.StopReason);
+Console.WriteLine("Tokens: " + answer.Usage.InputTokens + " in, " + answer.Usage.OutputTokens + " out");
 
 var listRequest = new ListObjectsV2Request
 {
     BucketName = bucket,
     Prefix = "library/"
 };
-
-
 
 ListObjectsV2Response listResponse;
 try
