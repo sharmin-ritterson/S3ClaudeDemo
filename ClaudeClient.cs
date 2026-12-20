@@ -32,13 +32,14 @@ public class ClaudeClient
     }
 
     // Sends the whole conversation. Returns the answer as C# classes AND as raw JSON text.
-    public async Task<(ClaudeResponse Response, string RawJson)> SendAsync(List<object> messages)
+    public async Task<(ClaudeResponse Response, string RawJson)> SendAsync(List<object> messages, object[] tools)
     {
         var requestBody = new
         {
             model = "claude-haiku-5-5",
             max_tokens = 1024,
             system = systemPrompt,
+            tools = tools,
             messages = messages
         };
         string json = JsonSerializer.Serialize(requestBody);

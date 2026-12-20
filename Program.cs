@@ -66,7 +66,8 @@ if(String.IsNullOrEmpty(question))
     Console.Write("No Question. Good bye.");
 }
 
-var agent = new Agent(claude);
+var toolBox = new ToolBox();
+var agent = new Agent(claude, toolBox);
 
 string reply = await agent.AskAsync(question);
 Console.WriteLine();
