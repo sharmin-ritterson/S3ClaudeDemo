@@ -8,6 +8,7 @@ using Amazon.Runtime;
 using Microsoft.Extensions.Configuration;
 using S3ClaudeDemo;
 
+// Start-up check 1: are we signed in to AWS?
 try
 {
     var sts = new AmazonSecurityTokenServiceClient(RegionEndpoint.USWest2);
@@ -32,6 +33,7 @@ IConfiguration config = new ConfigurationBuilder()
     .Build();
 
 IAmazonS3 s3 = new AmazonS3Client(RegionEndpoint.USWest2);
+// Start-up check 2: is a bucket name set?
 string? bucket = config["S3:BucketName"];
 if (string.IsNullOrWhiteSpace(bucket))
 {
@@ -41,7 +43,7 @@ if (string.IsNullOrWhiteSpace(bucket))
 }
 var library = new S3Library(s3, bucket);
 
-// Start-up check: can we read the library? (friendly messages for the usual problems)
+// Start-up check 3: can we read the library? (friendly messages for the usual problems)
 List<LibraryDocument> documents;
 try
 {
@@ -61,6 +63,7 @@ catch (AmazonS3Exception ex) when (ex.ErrorCode == "AccessDenied")
 }
 Console.WriteLine("S3 library: " + documents.Count + " documents.");
 string? folder = config["S3:LocalLibraryFolder"];
+// Start-up check 4: is a Claude API key set?
 string? claudeKey = config["Claude:ApiKey"];
 
 if (string.IsNullOrWhiteSpace(claudeKey))
@@ -88,7 +91,7 @@ if(String.IsNullOrWhiteSpace(question))
     return;
 }
 
-var toolBox = new ToolBox();
+var toolBox = new ToolBox(library);
 var agent = new Agent(claude, toolBox);
 
 string reply = await agent.AskAsync(question);

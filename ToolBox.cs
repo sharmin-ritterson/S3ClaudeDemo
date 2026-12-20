@@ -5,6 +5,12 @@ namespace S3ClaudeDemo;
 // The tools Claude may use: the menu (what Claude sees) and the kitchen (what our code does)
 public class ToolBox
 {
+    private readonly S3Library library;
+
+    public ToolBox(S3Library library)
+    {
+        this.library = library;
+    }
     // The menu: sent to Claude with every request
     public object[] Definitions { get; } = new object[]
     {
@@ -21,7 +27,18 @@ public class ToolBox
                 },
                 required = new[] { "address" }
             }
+        },
+         new
+        {
+            name = "list_documents",
+            description = "This tool lists the USGS documents in the S3 library: PDF reports about earthquakes, volcanoes and landslides. It needs no input. For each document it gives back the exact name and the size in bytes. Use it to find the exact name of a document before reading it.",
+            input_schema = new
+            {
+                type = "object",
+                properties = new { }
+            }
         }
+
     };
 
     // The kitchen: runs the tool that Claude asked for and returns the result as text
@@ -32,7 +49,11 @@ public class ToolBox
             string address = input.GetProperty("address").GetString() ?? "";
             return await GetEarthquakesAsync(address);
         }
-
+        if (name == "list_documents")
+        {
+            List<LibraryDocument> documents = await library.ListAsync();
+            return JsonSerializer.Serialize(new { count = documents.Count, documents = documents });
+        }
         return "Unknown tool.";
     }
 
