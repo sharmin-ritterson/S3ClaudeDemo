@@ -51,8 +51,23 @@ if (string.IsNullOrWhiteSpace(claudeKey))
 var claude = new ClaudeClient(claudeKey);
 
 Console.WriteLine();
-Console.WriteLine("Asking Claude a test question...");
-ClaudeResponse answer = await claude.AskOnceAsync("In one sentence: what is Amazon S3?");
+
+Console.WriteLine("Ask me about earthquakes in Washington, or about the USGS documents in my S3 library.");
+Console.WriteLine("Examples:");
+Console.WriteLine("  - Have there been earthquakes near 600 4th Ave, Seattle, WA in the last 30 days?");
+Console.WriteLine("  - Which documents do you have about Mount St. Helens?");
+Console.WriteLine("  - What does the Oso report say about older landslide deposits?");
+Console.WriteLine();
+Console.Write("Your question: ");
+string? question = Console.ReadLine();
+
+if(String.IsNullOrEmpty(question))
+{
+    Console.Write("No Question. Good bye.");
+}
+
+ClaudeResponse answer = await claude.AskOnceAsync(question);
+
 foreach (var item in answer.Content)
 {
     if (item.Type == "text")

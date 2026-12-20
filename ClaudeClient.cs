@@ -15,6 +15,14 @@ public class ClaudeClient
         PropertyNamingPolicy = JsonNamingPolicy.SnakeCaseLower
     };
 
+    // The rules for Claude. They are sent with every request.
+    private const string systemPrompt =
+         "You answer questions about earthquakes in Washington State and about USGS documents in a small library. " +
+        "Use ONLY facts that come from your tools. If no tool gives you the facts, say honestly that you do not have that information. " +
+        "Do not use your general knowledge for facts. " +
+        "Write plain text for a console window: no Markdown, no ** or # signs. " +
+        "Keep every answer to at most 6 sentences.";
+
     private readonly string apiKey;
 
     // The key comes IN from outside (from the configuration in Program.cs)
@@ -30,6 +38,7 @@ public class ClaudeClient
         {
             model = "claude-haiku-5-5",
             max_tokens = 1024,
+            system = systemPrompt,
             messages = new[] { new { role = "user", content = question } }
         };
         string json = JsonSerializer.Serialize(requestBody);
