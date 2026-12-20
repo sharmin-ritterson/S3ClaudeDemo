@@ -31,7 +31,7 @@ IConfiguration config = new ConfigurationBuilder()
     .AddEnvironmentVariables()
     .Build();
 
-var s3 = new AmazonS3Client(RegionEndpoint.USWest2);
+IAmazonS3 s3 = new AmazonS3Client(RegionEndpoint.USWest2);
 string? bucket = config["S3:BucketName"];
 if (string.IsNullOrWhiteSpace(bucket))
 {
@@ -39,6 +39,27 @@ if (string.IsNullOrWhiteSpace(bucket))
     Console.WriteLine("Put S3:BucketName in appsettings.Local.json, or set the S3__BucketName environment variable.");
     return;
 }
+var library = new S3Library(s3, bucket);
+
+// Start-up check: can we read the library? (friendly messages for the usual problems)
+List<LibraryDocument> documents;
+try
+{
+    documents = await library.ListAsync();
+}
+catch (NoSuchBucketException)
+{
+    Console.WriteLine("The S3 bucket \"" + bucket + "\" was not found.");
+    Console.WriteLine("Check S3:BucketName in appsettings.Local.json, or the S3__BucketName environment variable.");
+    return;
+}
+catch (AmazonS3Exception ex) when (ex.ErrorCode == "AccessDenied")
+{
+    Console.WriteLine("Access to the S3 bucket \"" + bucket + "\" was denied.");
+    Console.WriteLine("The bucket exists, but your AWS user may not list it. Check the bucket name and your permissions.");
+    return;
+}
+Console.WriteLine("S3 library: " + documents.Count + " documents.");
 string? folder = config["S3:LocalLibraryFolder"];
 string? claudeKey = config["Claude:ApiKey"];
 
@@ -61,9 +82,10 @@ Console.WriteLine();
 Console.Write("Your question: ");
 string? question = Console.ReadLine();
 
-if(String.IsNullOrEmpty(question))
+if(String.IsNullOrWhiteSpace(question))
 {
-    Console.Write("No Question. Good bye.");
+    Console.WriteLine("No question. Goodbye.");
+    return;
 }
 
 var toolBox = new ToolBox();
@@ -73,45 +95,4 @@ string reply = await agent.AskAsync(question);
 Console.WriteLine();
 Console.WriteLine(reply);
 
-var listRequest = new ListObjectsV2Request
-{
-    BucketName = bucket,
-    Prefix = "library/"
-};
 
-ListObjectsV2Response listResponse;
-try
-{
-    listResponse = await s3.ListObjectsV2Async(listRequest);
-}
-catch (NoSuchBucketException)
-{
-    Console.WriteLine("The S3 bucket \"" + bucket + "\" was not found.");
-    Console.WriteLine("Check S3:BucketName in appsettings.json, or the S3__BucketName environment variable.");
-    return;
-}
-catch (AmazonS3Exception ex) when (ex.ErrorCode == "AccessDenied")
-{
-    Console.WriteLine("Access to the S3 bucket \"" + bucket + "\" was denied.");
-    Console.WriteLine("The bucket exists, but your AWS user may not list it. Check the bucket name and your permissions.");
-    return;
-}
-
-
-Console.WriteLine("Documents in S3:");
-foreach (var obj in listResponse.S3Objects ?? [])
-{
-    double sizeMb = Math.Round((obj.Size ?? 0) / 1024.0 / 1024.0, 1);
-    Console.WriteLine("  " + obj.Key + " (" + sizeMb + " MB)");
-}
-
-
-string downloadKey = "library/oso-landslide-older-deposits-ofr2014-1065.pdf";
-
-using var getResponse = await s3.GetObjectAsync(bucket, downloadKey);
-using var memory = new MemoryStream();
-await getResponse.ResponseStream.CopyToAsync(memory);
-byte[] pdfBytes = memory.ToArray();
-
-Console.WriteLine("Downloaded: " + downloadKey + " (" + pdfBytes.Length + " bytes)");
-Console.WriteLine("First 5 characters: " + System.Text.Encoding.ASCII.GetString(pdfBytes, 0, 5));
