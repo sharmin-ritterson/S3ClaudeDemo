@@ -31,15 +31,15 @@ public class ClaudeClient
         this.apiKey = apiKey;
     }
 
-    // One question, one answer. No tools, no loop yet.
-    public async Task<ClaudeResponse> AskOnceAsync(string question)
+    // Sends the whole conversation. Returns the answer as C# classes AND as raw JSON text.
+    public async Task<(ClaudeResponse Response, string RawJson)> SendAsync(List<object> messages)
     {
         var requestBody = new
         {
             model = "claude-haiku-5-5",
             max_tokens = 1024,
             system = systemPrompt,
-            messages = new[] { new { role = "user", content = question } }
+            messages = messages
         };
         string json = JsonSerializer.Serialize(requestBody);
 
@@ -52,7 +52,9 @@ public class ClaudeClient
         response.EnsureSuccessStatusCode();
         string responseText = await response.Content.ReadAsStringAsync();
 
-        return JsonSerializer.Deserialize<ClaudeResponse>(responseText, options)
+        ClaudeResponse result = JsonSerializer.Deserialize<ClaudeResponse>(responseText, options)
             ?? throw new InvalidOperationException("Could not read Claude's response.");
+
+        return (result, responseText);
     }
 }

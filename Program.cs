@@ -66,15 +66,11 @@ if(String.IsNullOrEmpty(question))
     Console.Write("No Question. Good bye.");
 }
 
-ClaudeResponse answer = await claude.AskOnceAsync(question);
+var agent = new Agent(claude);
 
-foreach (var item in answer.Content)
-{
-    if (item.Type == "text")
-        Console.WriteLine(item.Text);
-}
-Console.WriteLine("Stop reason: " + answer.StopReason);
-Console.WriteLine("Tokens: " + answer.Usage.InputTokens + " in, " + answer.Usage.OutputTokens + " out");
+string reply = await agent.AskAsync(question);
+Console.WriteLine();
+Console.WriteLine(reply);
 
 var listRequest = new ListObjectsV2Request
 {
