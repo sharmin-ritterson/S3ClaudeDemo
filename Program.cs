@@ -27,6 +27,7 @@ IConfiguration config = new ConfigurationBuilder()
     .SetBasePath(AppContext.BaseDirectory)
     .AddJsonFile("appsettings.json", optional: false)
     .AddJsonFile("appsettings.Local.json", optional: true)
+    .AddUserSecrets<Program>()
     .AddEnvironmentVariables()
     .Build();
 
@@ -39,20 +40,16 @@ if (string.IsNullOrWhiteSpace(bucket))
     return;
 }
 string? folder = config["S3:LocalLibraryFolder"];
-//foreach (string localFile in Directory.GetFiles(folder, "*.pdf"))
-//{
-//    string key = "library/" + Path.GetFileName(localFile);
+string? claudeKey = config["Claude:ApiKey"];
 
-//    var request = new PutObjectRequest
-//    {
-//        BucketName = bucket,
-//        Key = key,
-//        FilePath = localFile
-//    };
+if (string.IsNullOrWhiteSpace(claudeKey))
+{
+    Console.WriteLine("No Claude API key is set.");
+    Console.WriteLine("Add Claude:ApiKey with Manage User Secrets (secrets.json), or set the Claude__ApiKey environment variable.");
+    return;
+}
+Console.WriteLine("Claude key found (" + claudeKey.Length + " characters).");
 
-//    var response = await s3.PutObjectAsync(request);
-//    Console.WriteLine("Uploaded: " + key + " (status " + (int)response.HttpStatusCode + ")");
-//}
 var listRequest = new ListObjectsV2Request
 {
     BucketName = bucket,
