@@ -42,7 +42,7 @@ public class ToolBox
     };
 
     // The kitchen: runs the tool that Claude asked for and returns the result as text
-    public async Task<string> RunAsync(string? name, JsonElement input)
+    public async Task<object> RunAsync(string? name, JsonElement input)
     {
         if (name == "get_earthquakes")
         {

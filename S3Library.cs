@@ -42,4 +42,13 @@ public class S3Library
         }
         return documents;
     }
+
+    // Reads ONE document into memory. Only from the library folder.
+    public async Task<byte[]> ReadAsync(string name)
+    {
+        using GetObjectResponse response = await s3.GetObjectAsync(bucket, Prefix + name);
+        using var memory = new MemoryStream();
+        await response.ResponseStream.CopyToAsync(memory);
+        return memory.ToArray();
+    }
 }

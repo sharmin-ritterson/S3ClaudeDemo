@@ -56,7 +56,7 @@ public class Agent
                 Console.WriteLine($"[Tool] {block.Name} {block.Input}");
                 try
                 {
-                    string info = await toolBox.RunAsync(block.Name, block.Input!.Value);
+                    object info = await toolBox.RunAsync(block.Name, block.Input!.Value);
                     toolResults.Add(new { type = "tool_result", tool_use_id = block.Id, content = info });
 
                 }
