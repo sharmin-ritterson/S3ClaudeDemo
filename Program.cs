@@ -82,20 +82,25 @@ Console.WriteLine("  - Have there been earthquakes near 600 4th Ave, Seattle, WA
 Console.WriteLine("  - Which documents do you have about Mount St. Helens?");
 Console.WriteLine("  - What does the Oso report say about older landslide deposits?");
 Console.WriteLine();
-Console.Write("Your question: ");
-string? question = Console.ReadLine();
-
-if(String.IsNullOrWhiteSpace(question))
-{
-    Console.WriteLine("No question. Goodbye.");
-    return;
-}
 
 var toolBox = new ToolBox(library);
 var agent = new Agent(claude, toolBox);
 
-string reply = await agent.AskAsync(question);
-Console.WriteLine();
-Console.WriteLine(reply);
+while (true)
+{
+    Console.WriteLine();
+    Console.Write("Your question (or exit): ");
+    string? question = Console.ReadLine();
+
+    if (String.IsNullOrWhiteSpace(question) || question.Trim().ToLower() == "exit")
+    {
+        Console.WriteLine("Goodbye.");
+        break;
+    }
+
+    string reply = await agent.AskAsync(question);
+    Console.WriteLine();
+    Console.WriteLine(reply);
+}
 
 
