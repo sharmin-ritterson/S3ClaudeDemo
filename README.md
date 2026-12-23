@@ -103,3 +103,5 @@ Two real questions from my tests, with Claude Haiku 5.5 (prices from December 20
 | Read one small PDF report (0.3 MB) | 3 | 15,256 | 553 | about $0.002 |
 
 Reading a PDF costs more, because the whole document is sent to Claude as tokens. That is why the app has a size limit.
+
+The S3 storage for a small library costs less than one cent per month.
