@@ -97,6 +97,24 @@ while (true)
         Console.WriteLine("Goodbye.");
         break;
     }
+    if (question.Trim().ToLower() == "upload")
+    {
+        if (string.IsNullOrWhiteSpace(folder) || !Directory.Exists(folder))
+        {
+            Console.WriteLine("The local library folder was not found. Check S3:LocalLibraryFolder in appsettings.Local.json.");
+            continue;
+        }
+
+        foreach (string file in Directory.GetFiles(folder, "*.pdf"))
+        {
+            await library.UploadAsync(file);
+            Console.WriteLine("Uploaded: " + Path.GetFileName(file));
+        }
+
+        documents = await library.ListAsync();
+        Console.WriteLine("S3 library: " + documents.Count + " documents.");
+        continue;
+    }
 
     string reply = await agent.AskAsync(question);
     Console.WriteLine();

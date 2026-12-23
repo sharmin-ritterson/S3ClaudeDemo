@@ -10,7 +10,7 @@ public class LibraryDocument
     public long Bytes { get; set; }
 }
 
-// Everything about the S3 library: listing and reading. Only this folder, only reading.
+// Everything about the S3 library: listing, reading and uploading. Only this folder.
 public class S3Library
 {
     private const string Prefix = "library/";
@@ -50,5 +50,18 @@ public class S3Library
         using var memory = new MemoryStream();
         await response.ResponseStream.CopyToAsync(memory);
         return memory.ToArray();
+    }
+    // Uploads ONE file from the laptop into the library folder. Only for my "upload" command, not for Claude.
+    public async Task UploadAsync(string filePath)
+    {
+        string name = Path.GetFileName(filePath);
+
+        var request = new PutObjectRequest
+        {
+            BucketName = bucket,
+            Key = Prefix + name,
+            FilePath = filePath
+        };
+        await s3.PutObjectAsync(request);
     }
 }
