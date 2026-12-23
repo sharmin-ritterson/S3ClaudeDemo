@@ -8,10 +8,28 @@ using Amazon.Runtime;
 using Microsoft.Extensions.Configuration;
 using S3ClaudeDemo;
 
+// Read the settings first, because the AWS sign-in needs the region
+IConfiguration config = new ConfigurationBuilder()
+    .SetBasePath(AppContext.BaseDirectory)
+    .AddJsonFile("appsettings.json", optional: false)
+    .AddJsonFile("appsettings.Local.json", optional: true)
+    .AddUserSecrets<Program>()
+    .AddEnvironmentVariables()
+    .Build();
+
+string? regionName = config["S3:Region"];
+if (string.IsNullOrWhiteSpace(regionName))
+{
+    Console.WriteLine("No AWS region is set.");
+    Console.WriteLine("Put S3:Region in appsettings.Local.json (for example us-west-2), or set the S3__Region environment variable.");
+    return;
+}
+RegionEndpoint region = RegionEndpoint.GetBySystemName(regionName);
+
 // Start-up check 1: are we signed in to AWS?
 try
 {
-    var sts = new AmazonSecurityTokenServiceClient(RegionEndpoint.USWest2);
+    var sts = new AmazonSecurityTokenServiceClient(region);
     var me = await sts.GetCallerIdentityAsync(new GetCallerIdentityRequest());
 
     string safeArn = Regex.Replace(me.Arn, @"\d{12}", "************");
@@ -24,15 +42,8 @@ catch (AmazonClientException)
     return;
 }
 
-IConfiguration config = new ConfigurationBuilder()
-    .SetBasePath(AppContext.BaseDirectory)
-    .AddJsonFile("appsettings.json", optional: false)
-    .AddJsonFile("appsettings.Local.json", optional: true)
-    .AddUserSecrets<Program>()
-    .AddEnvironmentVariables()
-    .Build();
+IAmazonS3 s3 = new AmazonS3Client(region);
 
-IAmazonS3 s3 = new AmazonS3Client(RegionEndpoint.USWest2);
 // Start-up check 2: is a bucket name set?
 string? bucket = config["S3:BucketName"];
 if (string.IsNullOrWhiteSpace(bucket))
