@@ -116,9 +116,28 @@ while (true)
         continue;
     }
 
-    string reply = await agent.AskAsync(question);
-    Console.WriteLine();
-    Console.WriteLine(reply);
+    try
+    {
+        string reply = await agent.AskAsync(question);
+        Console.WriteLine();
+        Console.WriteLine(reply);
+    }
+    catch (HttpRequestException ex)
+    {
+        string message = (int?)ex.StatusCode switch
+        {
+            401 => "Claude did not accept the API key. Check Claude:ApiKey in User Secrets, or the Claude__ApiKey environment variable.",
+            429 => "Too many requests, or a usage limit was reached. Please wait a minute and try again.",
+            529 => "Claude is very busy right now. Please try again in a few minutes.",
+            null => "Could not reach Claude. Please check your internet connection.",
+            _ => "Claude returned an error (" + (int?)ex.StatusCode + "). Please try again later."
+        };
+        Console.WriteLine(message);
+    }
+    catch (TaskCanceledException)
+    {
+        Console.WriteLine("Claude took too long to answer. Please try again.");
+    }
 }
 
 
