@@ -84,3 +84,22 @@ A guard in the C# code refuses an address outside Washington:
    ```
 
 6. The library is empty the first time. Type `upload` to send your PDF files to S3. Then ask a question, or type `exit` to stop.
+
+## Security choices
+
+- **Claude can only read.** It has three tools: get earthquakes, list documents, read a document. The `upload` command can only be typed by the user.
+- **Guards in the C# code.** A tool description guides Claude, but the C# code makes the final decision: Washington addresses only, PDF files only, only documents that are in the library list, and at most 8 MB.
+- **Least privilege in AWS.** The file `iam-policy-read-only.json` is a policy for an IAM role that can list and read one bucket, but cannot upload, change or delete files. So AWS also says no, even if the C# code has a bug.
+- **No secrets in the repo.** The API key is in .NET User Secrets, and personal settings are in a file that Git ignores.
+- **A limit on the loop.** Claude gets at most 5 rounds for each question.
+
+## Costs
+
+Two real questions from my tests, with Claude Haiku 5.5 (prices from December 2026):
+
+| Question | Rounds | Tokens in | Tokens out | Cost |
+|---|---|---|---|---|
+| Earthquakes near an address, and a list of documents | 2 | 4,938 | 680 | less than $0.001 |
+| Read one small PDF report (0.3 MB) | 3 | 15,256 | 553 | about $0.002 |
+
+Reading a PDF costs more, because the whole document is sent to Claude as tokens. That is why the app has a size limit.
