@@ -35,3 +35,52 @@ A guard in the C# code refuses an address outside Washington:
 - **[Round]** is one call to Claude.
 - **[Tool]** is a tool that Claude asked for.
 - **[Guard]** is a refusal made by the C# code, not by Claude.
+
+## Prerequisites
+
+- [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0)
+- An AWS account, and the [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) to sign in with `aws login`
+- Your own S3 bucket, with PDF files in a folder named `library/` (the setup below shows how)
+- A Claude API key from the [Claude Console](https://platform.claude.com). Every question uses tokens, and they are paid by the owner of the key.
+
+## Setup
+
+1. Get the code:
+
+   ```text
+   git clone https://github.com/sharmin-ritterson/S3ClaudeDemo.git
+   cd S3ClaudeDemo
+   ```
+
+2. Sign in to AWS, and create a bucket in your region (for example `us-west-2`). Bucket names must be unique in the whole world, so choose your own:
+
+   ```text
+   aws login
+   aws s3 mb s3://YOUR-BUCKET-NAME --region YOUR-REGION
+   ```
+
+3. Create a file named `appsettings.Local.json` next to `appsettings.json`. Git ignores this file, so your values stay on your computer:
+
+   ```json
+   {
+     "S3": {
+       "Region": "YOUR-REGION",
+       "BucketName": "YOUR-BUCKET-NAME",
+       "LocalLibraryFolder": "C:\\path\\to\\your\\pdf-folder"
+     }
+   }
+   ```
+
+4. Save your Claude API key in .NET User Secrets, outside the project folder:
+
+   ```text
+   dotnet user-secrets set "Claude:ApiKey" "YOUR-KEY"
+   ```
+
+5. Start the app:
+
+   ```text
+   dotnet run
+   ```
+
+6. The library is empty the first time. Type `upload` to send your PDF files to S3. Then ask a question, or type `exit` to stop.
