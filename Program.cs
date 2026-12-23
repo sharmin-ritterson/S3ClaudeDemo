@@ -116,10 +116,18 @@ while (true)
             continue;
         }
 
-        foreach (string file in Directory.GetFiles(folder, "*.pdf"))
+        try
         {
-            await library.UploadAsync(file);
-            Console.WriteLine("Uploaded: " + Path.GetFileName(file));
+            foreach (string file in Directory.GetFiles(folder, "*.pdf"))
+            {
+                await library.UploadAsync(file);
+                Console.WriteLine("Uploaded: " + Path.GetFileName(file));
+            }
+        }
+        catch (AmazonS3Exception ex) when (ex.ErrorCode == "AccessDenied")
+        {
+            Console.WriteLine("Upload refused: your AWS sign-in may only read this library.");
+            continue;
         }
 
         documents = await library.ListAsync();
