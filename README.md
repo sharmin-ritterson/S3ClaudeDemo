@@ -71,7 +71,7 @@ A guard in the C# code refuses an address outside Washington:
    }
    ```
 
-4. Save your Claude API key in .NET User Secrets, outside the project folder:
+4. Save your own Claude API key. Run this inside the project folder. .NET stores the key in your user folder, outside the project, so Git never sees it. You do not need Visual Studio for this:
 
    ```text
    dotnet user-secrets set "Claude:ApiKey" "YOUR-KEY"
