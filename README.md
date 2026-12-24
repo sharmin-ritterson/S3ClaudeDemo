@@ -4,6 +4,8 @@ A small C# console app that answers questions about recent earthquakes in Washin
 
 Claude chooses which tool to use. The C# code decides what is allowed to run, and what Claude may see.
 
+**Video (2.5 minutes):** [I built a small AI agent in C# with Claude and Amazon S3](https://youtu.be/jfkjWDk49fo)
+
 - **Earthquakes:** live data from the USGS, for an address in Washington State
 - **Documents:** PDF reports stored in a private Amazon S3 bucket
 - **AI:** Claude, called through the Anthropic API with tool use (an agentic loop)
